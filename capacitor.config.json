@@ -1,0 +1,16 @@
+{
+  "appId": "com.zonahub.media",
+  "appName": "ZONA",
+  "webDir": "dist",
+  "backgroundColor": "#050505",
+  "android": {
+    "backgroundColor": "#050505",
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#050505"
+    }
+  }
+}
