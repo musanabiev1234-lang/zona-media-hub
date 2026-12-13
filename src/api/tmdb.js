@@ -1,194 +1,258 @@
-const TMDB_KEY = import.meta.env.VITE_TMDB_API_KEY;
 const TMDB_BASE = 'https://api.themoviedb.org/3';
-const IMG_BASE = 'https://image.tmdb.org/t/p/w780';
-const DEMO_HLS = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+const TMDB_IMG_POSTER = 'https://image.tmdb.org/t/p/w500';
+const TMDB_IMG_BACKDROP = 'https://image.tmdb.org/t/p/w1280';
+const TMDB_IMG_PROFILE = 'https://image.tmdb.org/t/p/w185';
+const TVMAZE_BASE = 'https://api.tvmaze.com';
 
-export const FALLBACK_CATALOG = [
-  {
-    id: 'local-1',
-    title: 'Бегущий по лезвию 2049',
-    category: 'movie',
-    catLabel: 'Фильм',
-    year: '2017',
-    rating: 8.9,
-    quality: '4K HDR',
-    size: '28.4 ГБ',
-    seeds: 1420,
-    wide: false,
-    gradient:
-      'radial-gradient(circle at 78% 24%, rgba(245, 158, 11, 0.38), transparent 52%), linear-gradient(135deg, #1f1914, #0a0a0c)',
-    overview:
-      'Офицер полиции Лос-Анджелеса Кей раскрывает давно погребённую тайну, способную погрузить остатки общества в хаос.',
-    qualities: ['4K HDR · 28.4 ГБ', '1080p · 9.6 ГБ', '720p · 3.8 ГБ'],
-    streamUrl: DEMO_HLS
-  },
-  {
-    id: 'local-2',
-    title: 'Разделение',
-    category: 'series',
-    catLabel: 'Сериал',
-    year: '2025',
-    rating: 8.8,
-    quality: '4K DV',
-    size: '14.2 ГБ',
-    seeds: 2340,
-    wide: true,
-    gradient:
-      'radial-gradient(circle at 75% 30%, rgba(56, 189, 248, 0.34), transparent 55%), linear-gradient(135deg, #0f1a24, #0a0a0c)',
-    overview:
-      'Сотрудники корпорации Lumon проходят процедуру хирургического разделения рабочих и личных воспоминаний.',
-    qualities: ['4K Dolby Vision · 14.2 ГБ', '1080p WEB-DL · 6.4 ГБ'],
-    streamUrl: DEMO_HLS
-  },
-  {
-    id: 'local-3',
-    title: 'Интерстеллар',
-    category: 'movie',
-    catLabel: 'Фильм',
-    year: '2014',
-    rating: 9.2,
-    quality: 'IMAX 4K',
-    size: '31.5 ГБ',
-    seeds: 2890,
-    wide: false,
-    gradient:
-      'radial-gradient(circle at 60% 28%, rgba(167, 139, 250, 0.34), transparent 55%), linear-gradient(135deg, #141322, #0a0a0c)',
-    overview:
-      'Команда исследователей отправляется через червоточину в поисках новой планеты для спасения человечества.',
-    qualities: ['4K IMAX · 31.5 ГБ', '1080p · 11.2 ГБ'],
-    streamUrl: DEMO_HLS
-  },
-  {
-    id: 'local-4',
-    title: 'Cyberpunk 2077: Ultimate',
-    category: 'game',
-    catLabel: 'Игра',
-    year: '2024',
-    rating: 9.1,
-    quality: 'v2.2 GOG',
-    size: '82.0 ГБ',
-    seeds: 3180,
-    wide: false,
-    gradient:
-      'radial-gradient(circle at 25% 25%, rgba(250, 204, 21, 0.3), transparent 52%), radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.28), transparent 50%), linear-gradient(135deg, #1d1520, #0a0a0c)',
-    overview:
-      'Полное издание с дополнением Phantom Liberty, трассировкой пути и всеми актуальными обновлениями.',
-    qualities: ['Полный образ · 82.0 ГБ', 'Repack · 54.1 ГБ'],
-    streamUrl: DEMO_HLS
-  },
-  {
-    id: 'local-5',
-    title: 'Кинопремьера HD',
-    category: 'tv',
-    catLabel: 'ТВ-эфир',
-    year: 'LIVE',
-    rating: 8.5,
-    quality: '1080p 60fps',
-    size: 'Поток',
-    seeds: 740,
-    wide: false,
-    gradient:
-      'radial-gradient(circle at 50% 25%, rgba(52, 211, 153, 0.3), transparent 55%), linear-gradient(135deg, #0e1e1a, #0a0a0c)',
-    overview:
-      'Круглосуточный прямой эфир мировых премьер кино в стабильном HLS-потоке с высоким битрейтом.',
-    qualities: ['1080p 60fps · Live', '720p · Live'],
-    streamUrl: DEMO_HLS
-  },
-  {
-    id: 'local-6',
-    title: 'Дюна: Часть вторая',
-    category: 'movie',
-    catLabel: 'Фильм',
-    year: '2024',
-    rating: 8.7,
-    quality: '4K HDR',
-    size: '26.1 ГБ',
-    seeds: 4120,
-    wide: true,
-    gradient:
-      'radial-gradient(circle at 72% 60%, rgba(234, 88, 12, 0.35), transparent 55%), linear-gradient(135deg, #21150f, #0a0a0c)',
-    overview:
-      'Пол Атрейдес объединяется с фрименами на Арракисе, чтобы отомстить заговорщикам, уничтожившим его семью.',
-    qualities: ['4K HDR · 26.1 ГБ', '1080p · 10.4 ГБ'],
-    streamUrl: DEMO_HLS
+const GENRE_RU = {
+  28: 'Боевик',
+  12: 'Приключения',
+  16: 'Анимация',
+  35: 'Комедия',
+  80: 'Криминал',
+  99: 'Документальный',
+  18: 'Драма',
+  10751: 'Семейный',
+  14: 'Фэнтези',
+  36: 'История',
+  27: 'Ужасы',
+  10402: 'Музыка',
+  9648: 'Детектив',
+  10749: 'Мелодрама',
+  878: 'Фантастика',
+  53: 'Триллер',
+  10752: 'Военный',
+  37: 'Вестерн',
+  10759: 'Экшен',
+  10765: 'Фантастика'
+};
+
+export function getStoredTmdbKey() {
+  try {
+    return (
+      localStorage.getItem('zona_tmdb_key') ||
+      import.meta.env.VITE_TMDB_API_KEY ||
+      ''
+    ).trim();
+  } catch {
+    return (import.meta.env.VITE_TMDB_API_KEY || '').trim();
   }
-];
+}
 
-function mapTmdbItem(item, type, index) {
-  const isTv = type === 'tv' || item.media_type === 'tv';
+export function setStoredTmdbKey(key) {
+  try {
+    const clean = key.trim();
+    if (clean) localStorage.setItem('zona_tmdb_key', clean);
+    else localStorage.removeItem('zona_tmdb_key');
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getActiveProvider() {
+  return getStoredTmdbKey() ? 'tmdb' : 'tvmaze';
+}
+
+async function tmdbFetch(path, customKey) {
+  const key = (customKey ?? getStoredTmdbKey()).trim();
+  if (!key) throw new Error('NO_KEY');
+
+  const isBearer = key.length > 45;
+  const separator = path.includes('?') ? '&' : '?';
+  const url = isBearer
+    ? `${TMDB_BASE}${path}`
+    : `${TMDB_BASE}${path}${separator}api_key=${encodeURIComponent(key)}`;
+
+  const headers = isBearer ? { Authorization: `Bearer ${key}` } : {};
+  const res = await fetch(url, { headers });
+  if (!res.ok) throw new Error(`TMDB_HTTP_${res.status}`);
+  return res.json();
+}
+
+export async function verifyTmdbKey(key) {
+  try {
+    await tmdbFetch('/configuration', key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function stripHtml(html) {
+  return (html || '').replace(/<[^>]+>/g, '').trim();
+}
+
+function mapTmdbItem(item, forcedType) {
+  const mediaType = forcedType || (item.media_type === 'tv' || item.first_air_date ? 'tv' : 'movie');
+  const genres = (item.genre_ids || [])
+    .map((id) => GENRE_RU[id])
+    .filter(Boolean);
+
   return {
-    id: `tmdb-${item.id}`,
+    id: `tmdb-${mediaType}-${item.id}`,
+    rawId: item.id,
+    provider: 'tmdb',
+    mediaType,
+    category: mediaType === 'tv' ? 'series' : 'movie',
+    catLabel: mediaType === 'tv' ? 'Сериал' : 'Фильм',
     title: item.title || item.name || 'Без названия',
-    category: isTv ? 'series' : 'movie',
-    catLabel: isTv ? 'Сериал' : 'Фильм',
-    year: (item.release_date || item.first_air_date || '2025').slice(0, 4),
-    rating: Number((item.vote_average || 7.8).toFixed(1)),
-    quality: '4K HDR',
-    size: isTv ? '16.8 ГБ' : '22.4 ГБ',
-    seeds: Math.floor(600 + (item.popularity || 50) * 12),
-    wide: index === 1 || index === 5,
-    poster: item.backdrop_path ? `${IMG_BASE}${item.backdrop_path}` : null,
-    gradient:
-      'radial-gradient(circle at 70% 25%, rgba(255, 255, 255, 0.14), transparent 55%), linear-gradient(135deg, #18181b, #09090b)',
-    overview: item.overview || 'Описание скоро появится в каталоге.',
-    qualities: ['4K HDR · Поток', '1080p Full HD', '720p HD'],
-    streamUrl: DEMO_HLS
+    originalTitle: item.original_title || item.original_name || '',
+    year: (item.release_date || item.first_air_date || '').slice(0, 4) || '—',
+    rating: item.vote_average ? Number(item.vote_average.toFixed(1)) : null,
+    genres: genres.length ? genres : (item.genres || []).map((g) => g.name),
+    poster: item.poster_path ? `${TMDB_IMG_POSTER}${item.poster_path}` : null,
+    backdrop: item.backdrop_path
+      ? `${TMDB_IMG_BACKDROP}${item.backdrop_path}`
+      : item.poster_path
+        ? `${TMDB_IMG_POSTER}${item.poster_path}`
+        : null,
+    overview: item.overview || 'Описание пока не добавлено.'
   };
 }
 
-export async function fetchCatalog(category = 'all') {
-  if (!TMDB_KEY || category === 'game' || category === 'tv') {
-    return FALLBACK_CATALOG;
+function mapTvMazeShow(show) {
+  return {
+    id: `tvmaze-${show.id}`,
+    rawId: show.id,
+    provider: 'tvmaze',
+    mediaType: 'tv',
+    category: 'series',
+    catLabel: 'Сериал',
+    title: show.name || 'Untitled',
+    originalTitle: show.name || '',
+    year: (show.premiered || '').slice(0, 4) || '—',
+    rating: show.rating?.average ? Number(show.rating.average.toFixed(1)) : null,
+    genres: show.genres || [],
+    poster: show.image?.medium || show.image?.original || null,
+    backdrop: show.image?.original || show.image?.medium || null,
+    overview: stripHtml(show.summary) || 'Описание отсутствует.',
+    runtime: show.averageRuntime || show.runtime || null
+  };
+}
+
+export async function fetchCatalog(tab = 'all') {
+  const key = getStoredTmdbKey();
+
+  if (key) {
+    let endpoint = '/trending/all/week?language=ru-RU';
+    if (tab === 'movie') endpoint = '/movie/popular?language=ru-RU&page=1';
+    if (tab === 'series') endpoint = '/tv/popular?language=ru-RU&page=1';
+
+    const data = await tmdbFetch(endpoint);
+    return (data.results || [])
+      .filter((item) => item.media_type !== 'person' && (item.poster_path || item.backdrop_path))
+      .map((item) => mapTmdbItem(item, tab === 'movie' ? 'movie' : tab === 'series' ? 'tv' : null));
   }
 
-  try {
-    const endpoint =
-      category === 'series'
-        ? `${TMDB_BASE}/trending/tv/week?api_key=${TMDB_KEY}&language=ru-RU`
-        : category === 'movie'
-          ? `${TMDB_BASE}/trending/movie/week?api_key=${TMDB_KEY}&language=ru-RU`
-          : `${TMDB_BASE}/trending/all/week?api_key=${TMDB_KEY}&language=ru-RU`;
+  // Живой открытый каталог без ключа (TVMaze)
+  if (tab === 'movie') return [];
 
-    const res = await fetch(endpoint);
-    if (!res.ok) throw new Error('TMDB unavailable');
-    const data = await res.json();
+  const res = await fetch(`${TVMAZE_BASE}/shows?page=0`);
+  if (!res.ok) throw new Error('TVMAZE_ERROR');
+  const shows = await res.json();
 
-    const mapped = (data.results || [])
-      .filter((i) => i.media_type !== 'person')
-      .slice(0, 10)
-      .map((item, idx) => mapTmdbItem(item, category === 'series' ? 'tv' : 'movie', idx));
-
-    const extras = FALLBACK_CATALOG.filter(
-      (i) => i.category === 'game' || i.category === 'tv'
-    );
-    return category === 'all' ? [...mapped, ...extras] : mapped;
-  } catch {
-    return FALLBACK_CATALOG;
-  }
+  return shows
+    .filter((s) => s.image?.medium)
+    .sort((a, b) => (b.weight || 0) - (a.weight || 0))
+    .slice(0, 40)
+    .map(mapTvMazeShow);
 }
 
 export async function searchCatalog(query) {
-  if (!query.trim()) return FALLBACK_CATALOG;
+  const clean = query.trim();
+  if (!clean) return [];
 
-  if (!TMDB_KEY) {
-    const q = query.toLowerCase();
-    return FALLBACK_CATALOG.filter(
-      (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.catLabel.toLowerCase().includes(q)
+  const key = getStoredTmdbKey();
+  if (key) {
+    const data = await tmdbFetch(
+      `/search/multi?language=ru-RU&query=${encodeURIComponent(clean)}&include_adult=false`
     );
-  }
-
-  try {
-    const res = await fetch(
-      `${TMDB_BASE}/search/multi?api_key=${TMDB_KEY}&language=ru-RU&query=${encodeURIComponent(query)}`
-    );
-    const data = await res.json();
     return (data.results || [])
-      .filter((i) => i.media_type === 'movie' || i.media_type === 'tv')
-      .slice(0, 12)
-      .map((item, idx) => mapTmdbItem(item, item.media_type, idx));
-  } catch {
-    return FALLBACK_CATALOG;
+      .filter((i) => (i.media_type === 'movie' || i.media_type === 'tv') && (i.poster_path || i.backdrop_path))
+      .slice(0, 24)
+      .map((i) => mapTmdbItem(i));
   }
+
+  const res = await fetch(`${TVMAZE_BASE}/search/shows?q=${encodeURIComponent(clean)}`);
+  if (!res.ok) throw new Error('TVMAZE_SEARCH_ERROR');
+  const rows = await res.json();
+  return rows
+    .map((r) => r.show)
+    .filter((s) => s && s.image?.medium)
+    .slice(0, 24)
+    .map(mapTvMazeShow);
+}
+
+export async function fetchItemDetails(item) {
+  if (item.provider === 'tmdb') {
+    const data = await tmdbFetch(
+      `/${item.mediaType}/${item.rawId}?language=ru-RU&append_to_response=credits,videos,similar`
+    );
+
+    const videos = data.videos?.results || [];
+    const trailer =
+      videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer') ||
+      videos.find((v) => v.site === 'YouTube');
+
+    // Если русского трейлера нет, пробуем взять оригинальный
+    let trailerKey = trailer?.key || null;
+    if (!trailerKey) {
+      try {
+        const enVids = await tmdbFetch(`/${item.mediaType}/${item.rawId}/videos?language=en-US`);
+        const enTrailer = (enVids.results || []).find((v) => v.site === 'YouTube');
+        trailerKey = enTrailer?.key || null;
+      } catch {
+        // ignore
+      }
+    }
+
+    const cast = (data.credits?.cast || []).slice(0, 10).map((person) => ({
+      id: person.id,
+      name: person.name,
+      photo: person.profile_path ? `${TMDB_IMG_PROFILE}${person.profile_path}` : null
+    }));
+
+    const similar = (data.similar?.results || [])
+      .filter((s) => s.poster_path)
+      .slice(0, 6)
+      .map((s) => mapTmdbItem(s, item.mediaType));
+
+    return {
+      ...item,
+      overview: data.overview || item.overview,
+      runtime: data.runtime || data.episode_run_time?.[0] || null,
+      seasonsCount: data.number_of_seasons || null,
+      genres: (data.genres || []).map((g) => g.name),
+      trailerKey,
+      cast,
+      similar,
+      episodes: []
+    };
+  }
+
+  // TVMaze подробности: актёры + список серий
+  const res = await fetch(`${TVMAZE_BASE}/shows/${item.rawId}?embed[]=cast&embed[]=episodes`);
+  if (!res.ok) return item;
+  const data = await res.json();
+
+  const cast = (data._embedded?.cast || []).slice(0, 10).map((entry) => ({
+    id: entry.person.id,
+    name: entry.person.name,
+    photo: entry.person.image?.medium || null
+  }));
+
+  const episodes = (data._embedded?.episodes || []).slice(-12).reverse().map((ep) => ({
+    id: ep.id,
+    code: `S${String(ep.season).padStart(2, '0')}E${String(ep.number).padStart(2, '0')}`,
+    name: ep.name,
+    runtime: ep.runtime
+  }));
+
+  return {
+    ...item,
+    cast,
+    episodes,
+    trailerKey: null,
+    similar: []
+  };
 }
